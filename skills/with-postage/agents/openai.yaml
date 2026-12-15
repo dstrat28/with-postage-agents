@@ -1,0 +1,4 @@
+interface:
+  display_name: "With Postage"
+  short_description: "Compare prices and prepare USPS letters for review"
+  default_prompt: "Use $with-postage to compare USPS prices for a three-page letter without collecting addresses."

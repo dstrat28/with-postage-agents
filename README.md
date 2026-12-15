@@ -1,0 +1,137 @@
+# With Postage · USPS letters and Certified Mail for AI agents
+
+Send a paper letter through USPS from a conversation, a PDF or an app. With Postage prints the pages and mails the envelope after **you** check the document, addresses and price in your browser and pay. Your agent can compare prices, prepare a draft and check status without holding a payment credential.
+
+[Try a price check](https://withpostage.com/docs#prices) · [Letter templates](https://withpostage.com/templates) · [API reference](https://withpostage.com/openapi.json) · [Agent skill](skills/with-postage/SKILL.md) · [MCP adapter](src/agent.mjs)
+
+| What the agent needs to do | Connect to |
+| --- | --- |
+| Compare services, find a template, prepare a private draft or check its status | `https://withpostage.com/mcp` |
+| Look up prices and templates only, with no access to letters or orders | `https://withpostage.com/mcp/read-only` |
+| Write without a connector | [Copy a template prompt](https://withpostage.com/templates) and [finish in your browser](https://withpostage.com/send) |
+
+## Try it with no personal information
+
+> Use With Postage to compare First-Class and Certified Mail for a four-page PDF. What would adding an electronic Return Receipt cost? Only check prices.
+
+No account, API key or prepaid balance is required. With no connector, run this read-only request.
+
+```sh
+curl -fsS https://withpostage.com/agent-capabilities.json
+```
+
+Look for `mode: live`. Each `priceCents` is the **whole letter** in US cents for 1–5 black-and-white content pages, including a separate address sheet, printing, envelope and postage. A missing price is unavailable. [Check current rates](https://withpostage.com/mailing-prices).
+
+| Need | Choose |
+| --- | --- |
+| An everyday letter without delivery confirmation | `first_class` |
+| Tracking for delivery or an attempt | `certified` |
+| Certified Mail plus a copy of the signature when available | `certified_receipt` |
+
+## Connect your agent
+
+The remote MCP server uses Streamable HTTP at **`https://withpostage.com/mcp`**. No local server or authentication header is needed. You can find it in the [official MCP Registry](https://registry.modelcontextprotocol.io/?q=withpostage) under `com.withpostage/usps-letters-and-certified-mail`. Choose one setup for your client.
+
+**Codex**
+
+```sh
+codex mcp add with-postage --url https://withpostage.com/mcp
+```
+
+**Claude Code**
+
+```sh
+claude mcp add --transport http with-postage https://withpostage.com/mcp
+```
+
+For the [read-only connection](https://withpostage.com/docs#read-only), substitute `https://withpostage.com/mcp/read-only` in the command or configuration. Use one connection at a time. To keep documents out of chat, ask for the relevant editor or upload link.
+
+**Other clients** can use the server entry below. Merge it with your existing settings.
+
+| Client | Configuration |
+| --- | --- |
+| Cursor | [`.cursor/mcp.json`](config/cursor.json) |
+| VS Code | [`.vscode/mcp.json`](config/vscode.json) |
+| Gemini CLI | [`.gemini/settings.json`](config/gemini.json) |
+| ChatGPT, Claude, Gemini | [Custom connection instructions](https://withpostage.com/docs#setup) where the account and workspace allow it |
+| Agent Skills clients | [With Postage skill](skills/with-postage/SKILL.md) for deciding when to quote, draft or check status |
+
+After connecting, try the price prompt above. For a writing-only chat, [choose a letter template](https://withpostage.com/templates), copy its prompt and ask for plain text with personal details left in brackets. [Paste it in the editor](https://withpostage.com/send), check each field and enter both addresses yourself. Agents can read the same [templates and fields as JSON](https://withpostage.com/letter-templates.json).
+
+## Start with a template
+
+> Use With Postage to find a letter for canceling a service. Show me the fields and the link to edit it myself. Don’t create a mailing draft.
+
+Call `get_letter_template` with `{}` for titles or `{"id":"cancel-service"}` for one letter. The [catalog](https://withpostage.com/letter-templates.json) also works without MCP. Supply real facts and remove any remaining brackets before submitting a draft.
+
+```js
+import { getLetterTemplate } from './examples/client.mjs';
+
+const example = await getLetterTemplate('cancel-service');
+console.log(example.fields, example.editorUrl);
+```
+
+## Keep your document and addresses out of chat
+
+Each priced service includes an `editorUrl` and an `uploadUrl`. An assistant can link to the selected [editor or PDF upload](https://withpostage.com/docs#handoff) without creating a draft. The link contains only the service and file mode. Never put letter text, addresses or private file links in query parameters.
+
+```js
+import { editorUrl } from './examples/client.mjs';
+
+const pasteLetter = editorUrl('first_class');
+const selectFile = editorUrl('certified_receipt', 'upload');
+```
+
+Opening the [Certified PDF link with electronic Return Receipt](https://withpostage.com/send?source=upload&service=certified_receipt) lets the person select a file on their device. Preview letter uploads the letter and addresses to With Postage for review.
+
+## Prepare one real letter
+
+> Use With Postage to prepare a First-Class letter for my review. Ask for the missing details and confirm what you’ll share before uploading anything. Give me the complete private link and stop before payment.
+
+Use exact sender and recipient addresses in the 50 U.S. states or DC. Supply text or a flattened, unlocked portrait US Letter PDF up to 3 MiB. Leave out interactive fields, links and attachments. Check [a fictional example](examples/letter.json) and [its print layout](https://withpostage.com/sample-letter.pdf).
+
+| MCP tool | REST request | What happens |
+| --- | --- | --- |
+| `get_mailing_options` | `GET /agent-capabilities.json` | Returns prices, limits and editor links. Takes no personal information. |
+| `get_letter_template` | `GET /letter-templates.json` | Lists titles or loads one template by ID over MCP. REST returns the entire catalog. |
+| `create_mail_draft` | `POST /api/drafts` | Creates one unpaid draft with an expiring private review URL. |
+| `get_mail_status` | `GET /api/drafts/{id}` | Checks the matching draft using its own private token. |
+
+The review URL includes a secret after `#`. Give the complete link only to the intended person. Anyone with it can see the PDF and addresses. Unpaid links expire after 48 hours. Keep links, tokens and real input files out of logs, issues, shared chats and Git. Never ask for payment credentials in chat.
+
+Payment, printing, USPS handoff and delivery are separate events. If an outcome is uncertain, check the existing draft or [contact support](https://withpostage.com/support) before making another. [How tracking works](https://withpostage.com/how-mail-tracking-works). For a delivered order with electronic Return Receipt, [request the signature record through USPS](https://withpostage.com/faq#receipt) when available.
+
+## Use the JavaScript example
+
+Node 22 or later, with no dependencies. The first two commands read public prices and sample wording. The tests run offline.
+
+```sh
+node examples/prices.mjs
+node examples/check-mcp.mjs
+node --test
+```
+
+[The client](examples/client.mjs) also exports `prepareDraft(input, { consent: true })` and `checkStatus(draft)`. Call the first only after the sender agrees to share the supplied information with With Postage. It creates a **real unpaid draft**. Pass the returned `reviewUrl` through a private channel and keep the draft object in the requester's private session. The example never submits a payment or sends a letter.
+
+For a local PDF, your app can pass the selected file's bytes directly to the Node client. Keep the file and its Base64 out of the model conversation. The client reads no paths or URLs. It converts the supplied `Uint8Array` or Node `Buffer` to the API field `pdfBase64` in memory. The server still checks the PDF layout and page limit.
+
+```js
+import { prepareDraft } from './examples/client.mjs';
+
+// Call only with the sender's selected file and explicit consent to share it.
+export function prepareSelectedPdf({ sender, recipient, service, pdfBytes }, consent) {
+  return prepareDraft({ sender, recipient, service, pdfBytes }, { consent });
+}
+```
+
+## Inspect the MCP server
+
+The hosted integration uses this [Streamable HTTP adapter](src/agent.mjs), [service definitions](src/mailing-options.mjs), [letter templates](src/templates.mjs) and [document limits](src/mail-limits.mjs). The [registry record](server.json) identifies the production server. The hosted application supplies actual prices, storage, document processing, billing and fulfillment separately.
+
+The [adapter tests](test/adapter.test.mjs) use a fictional origin and in-memory callbacks. They check both connections, including how the read-only URL rejects private operations. They never contact With Postage. You don’t need to run the adapter to use the hosted server.
+
+**Please keep personal information out of issues.** Share the client version, tool name and a fictional example. Keep letters, addresses, order links, tokens and screenshots of private proofs out of public reports. Use [private support](https://withpostage.com/support) for an existing order.
+
+With Postage is independent of USPS. For bulk campaigns, color printing, packages, international letters or automated spending, [compare services](https://withpostage.com/compare).
+
+[Privacy](https://withpostage.com/privacy) · [Terms](https://withpostage.com/terms) · [Support](https://withpostage.com/support)

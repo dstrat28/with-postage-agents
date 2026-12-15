@@ -1,0 +1,19 @@
+{
+  "sender": {
+    "name": "Jamie Example",
+    "line1": "10 Sample St",
+    "city": "Boston",
+    "state": "MA",
+    "zip": "02108"
+  },
+  "recipient": {
+    "name": "Example Garden Club",
+    "line1": "20 Sample Ave",
+    "city": "Portland",
+    "state": "OR",
+    "zip": "97205"
+  },
+  "service": "first_class",
+  "subject": "Thank you for the seeds",
+  "body": "Dear Garden Club,\n\nThe first sunflowers opened this week. Thank you for sharing seeds with our class. We saved a few to plant next spring.\n\nWarmly,\nJamie"
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.withpostage/usps-letters-and-certified-mail",
+  "title": "With Postage — USPS Letters and Certified Mail",
+  "description": "Check USPS prices, find templates and draft First-Class or Certified letters for human approval.",
+  "version": "1.3.0",
+  "websiteUrl": "https://withpostage.com/docs",
+  "icons": [
+    {
+      "src": "https://withpostage.com/postage-icon.png",
+      "mimeType": "image/png",
+      "sizes": ["192x192"]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/dstrat28/with-postage-agents",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://withpostage.com/mcp"
+    }
+  ]
+}

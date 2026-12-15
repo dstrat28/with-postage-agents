@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "with-postage": {
+      "type": "http",
+      "url": "https://withpostage.com/mcp"
+    }
+  }
+}

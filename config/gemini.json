@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "with-postage": {
+      "httpUrl": "https://withpostage.com/mcp"
+    }
+  }
+}

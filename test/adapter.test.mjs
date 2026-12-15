@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { readFile } from 'node:fs/promises';
+import { agent } from '../src/agent.mjs';
+
+const base = 'https://postage.example';
+const context = {
+  base, mode: 'sandbox', price: service => ({ first_class: 400, certified: 1000, certified_receipt: 1300 })[service]
+};
+const registry = JSON.parse(await readFile(new URL('../server.json', import.meta.url)));
+const sample = JSON.parse(await readFile(new URL('../examples/letter.json', import.meta.url)));
+const limited = '/mcp/read-only';
+const full = '/mcp';
+const lookups = ['get_mailing_options', 'get_letter_template'];
+const all = [...lookups, 'create_mail_draft', 'get_mail_status'];
+const protocolVersion = '2025-11-25';
+
+async function rpc(path, method, params, env = context) {
+  const request = new Request(base + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params })
+  });
+  return (await agent(request, env)).json();
+}
+const call = (path, name, args, env) => rpc(path, 'tools/call', { name, arguments: args }, env);
+
+test('registry, handshake and two distinct tool lists agree', async () => {
+  for (const path of [full, limited]) {
+    const { result } = await rpc(path, 'initialize', { protocolVersion, capabilities: {} });
+    assert.equal(result.serverInfo.version, registry.version);
+    assert.deepEqual(result.serverInfo.icons, registry.icons);
+    assert.equal(result.serverInfo.name, path === full ? 'with-postage' : 'with-postage-read-only');
+    const { result: { tools } } = await rpc(path, 'tools/list', {});
+    assert.deepEqual(tools.map(t => t.name), path === full ? all : lookups);
+  }
+  assert.equal(registry.remotes[0].url, 'https://withpostage.com/mcp');
+});
+
+test('both endpoints give the same sample prices, editor links and templates', async () => {
+  for (const path of [limited, full]) {
+    const { result: { structuredContent: quote } } = await call(path, 'get_mailing_options', {});
+    assert.equal(quote.mode, 'sandbox');
+    assert.equal(quote.links.mcp, base + path);
+    assert.deepEqual(quote.services.map(s => s.priceCents), [400, 1000, 1300]);
+    assert.equal(quote.services[2].uploadUrl, base + '/send?source=upload&service=certified_receipt');
+    const { result: { structuredContent: list } } = await call(path, 'get_letter_template', {});
+    assert.ok(list.templates.some(t => t.id === 'cancel-service'));
+    for (const { id } of list.templates) {
+      const result = await call(path, 'get_letter_template', { id });
+      const [entry] = result.result.structuredContent.templates;
+      assert.equal(entry.editorUrl, base + '/send?template=' + id);
+      assert.ok(entry.body && entry.fields.length);
+    }
+  }
+});
+
+test('the read-only connection rejects drafts, status and unexpected fields', async () => {
+  const calls = [];
+  const env = { ...context, create: () => calls.push('create'), status: () => calls.push('status') };
+  for (const [name, args] of [['create_mail_draft', sample], ['get_mail_status', { id: 'sample', token: 'fictional' }]]) {
+    const { error } = await call(limited, name, args, env);
+    assert.equal(error.code, -32602);
+  }
+  for (const name of lookups) {
+    const { result } = await call(limited, name, { unexpected: 'private-marker' }, env);
+    assert.equal(result.isError, true);
+    assert.ok(!JSON.stringify(result).includes('private-marker'));
+  }
+  assert.deepEqual(calls, []);
+});
+
+test('only the full connection can pass a valid draft to an injected handler', async () => {
+  let drafts = 0;
+  const env = { ...context, create: async input => {
+    assert.deepEqual(input, sample);
+    drafts++;
+    return { id: 'fictional', status: 'draft', mode: 'sandbox', internalNote: 'omit' };
+  }};
+  const { result } = await call(full, 'create_mail_draft', sample, env);
+  assert.equal(drafts, 1);
+  assert.deepEqual(result.structuredContent, { id: 'fictional', status: 'draft', mode: 'sandbox' });
+});
