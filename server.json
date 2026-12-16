@@ -3,7 +3,7 @@
   "name": "com.withpostage/usps-letters-and-certified-mail",
   "title": "With Postage — USPS Letters and Certified Mail",
   "description": "Physical mail for AI agents. Check prices and prepare a letter from text or a PDF for human review.",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "websiteUrl": "https://withpostage.com/docs",
   "icons": [
     {

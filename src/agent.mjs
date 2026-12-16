@@ -10,7 +10,7 @@ const SUPPORTED = [MODERN, ...LEGACY];
 const JSON_LIMIT = 4_450_000;
 const PDF_LIMIT_BASE64 = Math.ceil(MAX_PDF / 3) * 4;
 
-const branding = {version:'1.4.0', websiteUrl:'https://withpostage.com/docs',
+const branding = {version:'1.4.1', websiteUrl:'https://withpostage.com/docs',
   icons:[{src:'https://withpostage.com/postage-icon.png',mimeType:'image/png',sizes:['192x192']}]};
 const serverInfo = {name:'with-postage', title:'With Postage', ...branding};
 const capabilities = {tools:{}};
@@ -63,13 +63,15 @@ const statusInput = {
     token:{type:'string',minLength:1,description:'Private draft token from create_mail_draft'},
   },
 };
+// Keep null distinct from a missing value without requiring array-valued types.
+const nullableTrackingUrl={anyOf:[{type:'string',format:'uri'},{type:'null'}]};
 const statusResult = {
   type:'object', additionalProperties:true,
   properties:{
     id:{type:'string'}, mode:{type:'string'}, status:{type:'string'},
     service:draftSchema.properties.service,pages:{type:'integer'},priceCents:{type:'integer'},createdAt:{type:'string',format:'date-time'},
-    trackingNumber:{type:['string','null']}, trackingUrl:{type:['string','null'],format:'uri'},
-    returnReceiptUrl:{type:['string','null'],format:'uri'}, expiresAt:{type:'string',format:'date-time'},
+    trackingNumber:{anyOf:[{type:'string'},{type:'null'}]},
+    trackingUrl:nullableTrackingUrl,returnReceiptUrl:nullableTrackingUrl,expiresAt:{type:'string',format:'date-time'},
   },
   required:['id','status'],
 };

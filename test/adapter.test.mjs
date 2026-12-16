@@ -37,6 +37,19 @@ test('registry, handshake and two distinct tool lists agree', async () => {
   assert.equal(registry.remotes[0].url, 'https://withpostage.com/mcp');
 });
 
+test('clients that expect a single schema type can still distinguish null from a missing value', async () => {
+  const { result: { tools } } = await rpc(full, 'tools/list', {});
+  const fields = name => tools.find(tool => tool.name === name).outputSchema.properties;
+  const service = fields('get_mailing_options').services.items;
+  assert.ok(service.required.includes('priceCents'));
+  assert.deepEqual(service.properties.priceCents.anyOf, [{ type: 'integer' }, { type: 'null' }]);
+  const status = fields('get_mail_status');
+  assert.deepEqual(status.trackingNumber.anyOf, [{ type: 'string' }, { type: 'null' }]);
+  for (const field of ['trackingUrl', 'returnReceiptUrl']) {
+    assert.deepEqual(status[field].anyOf, [{ type: 'string', format: 'uri' }, { type: 'null' }]);
+  }
+});
+
 test('both endpoints give the same sample prices, editor links and templates', async () => {
   for (const path of [limited, full]) {
     const { result: { structuredContent: quote } } = await call(path, 'get_mailing_options', {});

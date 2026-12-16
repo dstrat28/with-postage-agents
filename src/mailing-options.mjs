@@ -57,7 +57,7 @@ export const optionsSchema={
     currency:{type:'string',enum:['USD']},
     services:{type:'array',items:{type:'object',required:['service','name','description','priceCents','tracking','electronicReturnReceipt'],
       properties:{service:{type:'string',enum:services.map(x=>x.service)},name:{type:'string'},description:{type:'string'},
-        priceCents:{type:['integer','null'],description:'Total per eligible letter in USD cents. Null means unavailable. Only live mode represents real prices.'},
+        priceCents:{anyOf:[{type:'integer'},{type:'null'}],description:'Total per eligible letter in USD cents. Null means unavailable. Only live mode represents real prices.'},
         editorUrl:{type:'string',format:'uri',description:'Preview pasted text on-device before entering addresses. Opening the editor creates no draft.'},
         uploadUrl:{type:'string',format:'uri',description:'Choose a PDF and enter addresses in the browser for this service. Opening the link uploads nothing.'},
         tracking:{type:'boolean'},electronicReturnReceipt:{type:'boolean'}}}},
