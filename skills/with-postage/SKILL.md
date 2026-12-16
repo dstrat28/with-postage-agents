@@ -13,11 +13,15 @@ The separate `https://withpostage.com/mcp/read-only` connection permits only pri
 
 Call `get_mailing_options` with `{}` or GET `https://withpostage.com/agent-capabilities.json`. Do not collect names, addresses or documents to give prices. Stop here for a quote. Only quote real rates in live mode. A null rate is unavailable. Amounts are total US cents per eligible letter, including printing and postage.
 
-First-Class has no recipient delivery confirmation. Certified adds tracking for delivery or an attempt. Certified with electronic Return Receipt adds a signature record when available. Never guarantee a date or legal sufficiency.
+For a comparison, use one price lookup. Check `limits.maxPages` and the document limits. Each `priceCents` covers the whole eligible letter. Do not multiply by page count. Report `workflow.minimumDepositCents` separately when asked. Zero means no prepaid balance is needed. If the value is missing, leave it unconfirmed.
+
+First-Class has no recipient delivery confirmation. Certified adds tracking for delivery or an attempt. Certified with Electronic Return Receipt adds a signature record when available. Never guarantee a date or legal sufficiency.
+
+If asked about a receipt, give both `certified` and `certified_receipt` totals. The latter already includes the receipt. Subtract the two confirmed totals to calculate the extra cost. If either is unavailable, skip the difference and identify the missing option. When links are requested, label each one with its service.
 
 ## Writing help or browser entry
 
-If the chat can only write, return the letter as plain text with the [editor link](https://withpostage.com/send) on a separate line. The sender can choose Print preview on their device before entering addresses. If they already have a PDF, offer the [PDF picker](https://withpostage.com/send?source=upload) instead. Say what remains for the sender to do. Opening a link never uploads a document or mails a letter.
+If the chat can only write, return the letter as plain text with the [editor link](https://withpostage.com/send) on a separate line. The sender can choose Print preview on their device before entering addresses. If they already have a PDF, offer the [PDF picker](https://withpostage.com/send?source=upload) instead. After a successful local check they can choose Preview PDF to inspect every page before sharing the file or addresses. The browser uploads the letter when they choose Create draft. Opening a link never uploads a document or mails a letter.
 
 For help with wording alone, call `get_letter_template` with `{}` for titles or `{"id":"cancel-service"}` for one example. Send no other fields. For REST, read the [template catalog](https://withpostage.com/letter-templates.json) for relevant fields. Ask for the facts. Leave unknown personal details in brackets for the sender. Give them the editor link for the selected template and remind them to fill in all blanks. Never invent facts, deadlines or attachments.
 

@@ -51,25 +51,67 @@ export async function getMailingOptions() {
   return result;
 }
 
-// Resolve a sender's requested evidence to the live price and a blank editor.
+const choices = { standard: 'first_class', tracking: 'certified', signature: 'certified_receipt' };
+
+function checkedChoice(menu, source, service) {
+  const matches = menu.services.filter(s => s?.service === service);
+  const [option] = matches;
+  const url = editorUrl(service, source === 'pdf' ? 'upload' : 'write');
+  if (matches.length !== 1 || menu.workflow?.humanCheckoutRequired !== true ||
+      option.tracking !== (service !== 'first_class') ||
+      option.electronicReturnReceipt !== (service === 'certified_receipt')) {
+    throw new Error('Could not confirm this mailing option. Check current pricing before continuing.');
+  }
+  if (option.priceCents === null) return null;
+  if (!Number.isSafeInteger(option.priceCents) || option.priceCents < 1 ||
+      option[source === 'pdf' ? 'uploadUrl' : 'editorUrl'] !== url) {
+    throw new Error('Could not confirm this mailing option. Check current pricing before continuing.');
+  }
+  return { service, priceCents: option.priceCents, url };
+}
+
 // No address, document, file path, private link or message is accepted.
 export async function mailingLink(source, proof) {
-  const choices = { standard: 'first_class', tracking: 'certified', signature: 'certified_receipt' };
   if (arguments.length !== 2 || !['text', 'pdf'].includes(source) ||
       typeof proof !== 'string' || !Object.hasOwn(choices, proof)) {
     throw new Error('Choose text or pdf, then standard, tracking or signature.');
   }
-  const service = choices[proof];
-  const { services, currency, workflow } = await getMailingOptions();
-  const matches = services.filter(s => s.service === service);
-  const [option] = matches;
-  const url = editorUrl(service, source === 'pdf' ? 'upload' : 'write');
-  if (matches.length !== 1 || !Number.isSafeInteger(option.priceCents) || option.priceCents < 1 ||
-      option.tracking !== (proof !== 'standard') || option.electronicReturnReceipt !== (proof === 'signature') ||
-      workflow?.humanCheckoutRequired !== true || option[source === 'pdf' ? 'uploadUrl' : 'editorUrl'] !== url) {
-    throw new Error('Could not confirm this mailing option. Check current pricing before continuing.');
+  const menu = await getMailingOptions();
+  const choice = checkedChoice(menu, source, choices[proof]);
+  if (!choice) throw new Error('This mailing option is unavailable.');
+  return { ...choice, currency: menu.currency, draftCreated: false, humanCheckoutRequired: true };
+}
+
+// A single snapshot keeps the quote, receipt difference and deposit consistent.
+export async function compareMailingLinks(source) {
+  if (arguments.length !== 1 || !['text', 'pdf'].includes(source)) {
+    throw new Error('Choose text or pdf without any personal details.');
   }
-  return { service, priceCents: option.priceCents, currency, url, draftCreated: false, humanCheckoutRequired: true };
+  const menu = await getMailingOptions();
+  const { workflow, limits } = menu;
+  const limit = source === 'pdf' ? 'maxPdfBytes' : 'maxBodyCharacters';
+  if (!Number.isSafeInteger(limits?.maxPages) || limits.maxPages < 1 ||
+      !Number.isSafeInteger(limits[limit]) || limits[limit] < 1 ||
+      !Number.isSafeInteger(workflow?.minimumDepositCents) || workflow.minimumDepositCents < 0 ||
+      workflow.humanCheckoutRequired !== true || workflow.agentCanPay !== false || workflow.agentCanSend !== false) {
+    throw new Error('Could not verify the limits, deposit and payment requirements.');
+  }
+  const options = [], unavailable = [];
+  for (const service of services) {
+    const item = checkedChoice(menu, source, service);
+    if (item) options.push(item);
+    else unavailable.push(service);
+  }
+  if (!options.length) throw new Error('No live mailing prices available.');
+  const certified = options.find(s => s.service === 'certified');
+  const receipt = options.find(s => s.service === 'certified_receipt');
+  return {
+    mode: menu.mode, currency: menu.currency, source,
+    limits: { maxPages: limits.maxPages, [limit]: limits[limit] },
+    minimumDepositCents: workflow.minimumDepositCents, options, unavailable,
+    receiptDifferenceCents: certified && receipt ? receipt.priceCents - certified.priceCents : null,
+    draftCreated: false, humanCheckoutRequired: true
+  };
 }
 
 function scoped({ id, token }) {

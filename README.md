@@ -4,6 +4,8 @@ Send a physical letter from a chat, a PDF or an app. With Postage prints and mai
 
 **Already have the text?** [Paste your letter](https://withpostage.com/send) and choose **Print preview**. See the page breaks, zoom in or read by page on your device before entering addresses or uploading anything. [How to mail a letter from ChatGPT or Claude](https://withpostage.com/ai-agent-mail).
 
+**Have a PDF on your computer?** [Choose your file](https://withpostage.com/send?source=upload) and select **Preview PDF** after the local check. You can see each page of an eligible document without sharing it in chat or hosting a public copy. The browser uploads the document when you choose **Create draft**. Printing is black and white.
+
 [Try a price check](https://withpostage.com/docs#prices) · [Letter templates](https://withpostage.com/templates) · [API reference](https://withpostage.com/openapi.json) · [Install the skill](#add-the-skill-to-your-project) · [MCP adapter](src/agent.mjs)
 
 | What the agent needs to do | Connect to |
@@ -14,7 +16,7 @@ Send a physical letter from a chat, a PDF or an app. With Postage prints and mai
 
 ## Try it with no personal information
 
-> Use With Postage to compare First-Class and Certified Mail for a four-page PDF. What would adding an electronic Return Receipt cost? Only check prices.
+> I need to mail a five-page PDF by USPS Certified Mail. Compare the total with and without Electronic Return Receipt, including any minimum deposit. Give me both links so I can preview it myself. Don't ask for a file or addresses, create a draft or send anything.
 
 **One U.S. letter, 1–5 black-and-white pages.** The total covers printing, a separate address sheet, envelope and USPS postage. No account, API key or prepaid balance is required. These USD examples were checked on December 16, 2026. [Confirm current rates](https://withpostage.com/mailing-prices) before quoting.
 
@@ -37,6 +39,18 @@ Look for `mode: live`. Each `priceCents` is the total in US cents for `first_cla
 ## Give the sender a price and a link
 
 From this repository, run one of these examples with Node 22 or later. No install, API key, account or personal data is required.
+
+```sh
+node examples/mailing-link.mjs pdf compare
+```
+
+One public price lookup returns all available services, the minimum deposit and the difference between the two Certified totals. Use `text compare` for a letter you can paste. No file path, message or address belongs in the command.
+
+- Check the returned page and size limits. Each `priceCents` covers one eligible letter. Do not multiply it by page count.
+- A zero `minimumDepositCents` means there is no balance to fund. Report the total for each service. The `certified_receipt` total already includes the receipt, so never add `receiptDifferenceCents` to that amount.
+- Give the sender the matching `url` for each requested option. A service in `unavailable` has no confirmed price or link. If either Certified price is missing, the difference is `null`.
+
+For a single choice, specify the delivery information the sender needs.
 
 ```sh
 node examples/mailing-link.mjs text standard
