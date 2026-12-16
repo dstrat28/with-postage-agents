@@ -64,6 +64,19 @@ Check `workflow.agentCanCreateDraft` in the `get_mailing_options` result before 
 
 A chat without web access can return just the letter in plain text, followed by [the editor link](https://withpostage.com/send). Never put the text, private files, addresses or credentials in a URL.
 
+## Check the cost of four extra pages
+
+How much more does a five-page letter cost than a one-page letter? In [With Postage’s comparison](https://withpostage.com/compare#page-costs) of rates checked December 15–16, 2026, the median change was **$0.80 for all four extra pages**. That held for First-Class Mail (11 other providers), Certified Mail (9) and Certified Mail with Electronic Return Receipt (8). The groups overlap. With Postage charges the same price for one to five pages and is excluded from the sample.
+
+```sh
+node examples/page-costs.mjs
+node examples/page-costs.mjs certified
+```
+
+Each command reads the [public comparison data](https://withpostage.com/compare.json) once, subtracts each alternative’s one-page price from its five-page price and checks the published results. Add `first_class`, `certified` or `certified_receipt` to include that service’s pairs, source dates and primary links. No account, file or address is involved.
+
+With Postage compiled these figures. The example checks arithmetic, counts and dates. Check the provider’s rate sheet for current terms. A zero change means both lengths cost the same. Missing prices are skipped. For a recommendation, give the full mailing price and any required deposit separately.
+
 ## Add the skill to your project
 
 The optional [With Postage skill](skills/with-postage/SKILL.md) helps a compatible agent recognize requests to send a physical letter, mail a PDF or compare USPS services. Review the instructions, then run this from your project with Node.js and choose your agent.
