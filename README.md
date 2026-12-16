@@ -4,7 +4,7 @@ Send a physical letter from a chat, a PDF or an app. With Postage prints and mai
 
 **Already have the text?** [Paste your letter](https://withpostage.com/send) and choose **Print preview**. See the page breaks, zoom in or read by page on your device before entering addresses or uploading anything. [How to mail a letter from ChatGPT or Claude](https://withpostage.com/ai-agent-mail).
 
-[Try a price check](https://withpostage.com/docs#prices) · [Letter templates](https://withpostage.com/templates) · [API reference](https://withpostage.com/openapi.json) · [Agent skill](skills/with-postage/SKILL.md) · [MCP adapter](src/agent.mjs)
+[Try a price check](https://withpostage.com/docs#prices) · [Letter templates](https://withpostage.com/templates) · [API reference](https://withpostage.com/openapi.json) · [Install the skill](#add-the-skill-to-your-project) · [MCP adapter](src/agent.mjs)
 
 | What the agent needs to do | Connect to |
 | --- | --- |
@@ -46,6 +46,22 @@ Check `workflow.agentCanCreateDraft` in the `get_mailing_options` result before 
 
 A chat without web access can return just the letter in plain text, followed by [the editor link](https://withpostage.com/send). Never put the text, private files, addresses or credentials in a URL.
 
+## Add the skill to your project
+
+The optional [With Postage skill](skills/with-postage/SKILL.md) helps a compatible agent recognize requests to send a physical letter, mail a PDF or compare USPS services. Review the instructions, then run this from your project with Node.js and choose your agent.
+
+```sh
+npx skills add dstrat28/with-postage-agents --skill with-postage --project
+```
+
+To inspect the available skill without installing it, run `npx skills add dstrat28/with-postage-agents --list`. The [Skills CLI](https://github.com/vercel-labs/skills#telemetry) supports `--no-telemetry`. The skill provides instructions. It grants no payment or mailing permission.
+
+Try a request without naming a provider in a new chat with web or MCP access.
+
+> I need to mail a four-page PDF to a U.S. address and get proof of delivery. Compare tracking with a signature receipt. Show me the total for each and a link where I can choose my own file. Don’t create a draft.
+
+Look for two current totals and two blank PDF links. Certified Mail shows delivery or an attempt. Electronic Return Receipt adds a signature record when available. The agent can explain that difference without seeing the file or either address.
+
 ## Connect your agent
 
 The remote MCP server uses Streamable HTTP at **`https://withpostage.com/mcp`**. No local server or authentication header is needed. You can find it in the [official MCP Registry](https://registry.modelcontextprotocol.io/?q=withpostage) under `com.withpostage/usps-letters-and-certified-mail`. Choose one setup for your client.
@@ -72,7 +88,7 @@ For the [read-only connection](https://withpostage.com/docs#read-only), substitu
 | VS Code | [`.vscode/mcp.json`](config/vscode.json) |
 | Gemini CLI | [`.gemini/settings.json`](config/gemini.json) |
 | ChatGPT, Claude, Gemini | [Custom connection instructions](https://withpostage.com/docs#setup) where the account and workspace allow it |
-| Agent Skills clients | [With Postage skill](skills/with-postage/SKILL.md) for deciding when to quote, draft or check status |
+| Agent Skills clients | [Add the skill to your project](#add-the-skill-to-your-project) |
 
 After connecting, try the price prompt above. For a writing-only chat, [choose a letter template](https://withpostage.com/templates), copy its prompt and ask for plain text with personal details left in brackets. [Paste it in the editor](https://withpostage.com/send), check each field and enter both addresses yourself. Agents can read the same [templates and fields as JSON](https://withpostage.com/letter-templates.json).
 
