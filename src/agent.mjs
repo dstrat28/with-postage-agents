@@ -366,7 +366,7 @@ function llms(config){
     `- \`${service}\` — ${name}, ${priceCents===null?'price unavailable':'$'+(priceCents/100).toFixed(2)}. ${description}`).join('\n');
   return `# With Postage
 
-> Send one physical USPS letter from text or a PDF. No account, API key or prepaid balance is required to draft. A person reviews the exact PDF, addresses and total in a browser and pays there. These MCP tools cannot buy postage or send mail.
+> Send a physical letter through USPS from text or a PDF. No account, API key or prepaid balance is required to draft. A person reviews the exact PDF, addresses and total in a browser and pays there. These MCP tools cannot buy postage or send mail.
 ${prelaunch?'\nStatus: public drafting and checkout have not opened. Do not attempt a draft or payment.':options.mode==='live'?'':'\nTest mode. Only use fictional data. No physical letter will be mailed.'}
 
 ## Check prices before asking for addresses
@@ -376,7 +376,7 @@ ${prelaunch?'':rates}
 
 Both addresses must be in the 50 U.S. states or DC. One recipient per letter. No bulk campaigns, international mail, packages, color printing, wet-ink originals or unattended sending. For a price question alone, stop after the quote. Choose First-Class for ordinary mail, Certified for a delivery or attempt record, and Certified with electronic Return Receipt for a signature copy when available. No guaranteed arrival date.
 
-## Connect
+${prelaunch?'':'## If the chat cannot create drafts\n\nReturn the finished letter as plain text and the selected public editorUrl as a separate link. Keep both addresses out of chat. The sender can use Print preview on their device before entering addresses. For an existing PDF, share uploadUrl. A link is not a created draft or proof of mailing. [Chat to letter guide]('+base+'/ai-agent-mail).\n\n'}## Connect
 
 - [Agent setup](${base}/docs) for [ChatGPT, Claude or Gemini](${base}/docs#setup-chat), [Codex](${base}/docs#setup-codex), [Claude Code](${base}/docs#setup-claude-code), [Cursor](${base}/docs#setup-cursor), [VS Code](${base}/docs#setup-vscode) and [Gemini CLI](${base}/docs#setup-gemini-cli). Custom connections depend on account permissions.
 ${config.index&&!prelaunch?'- [MCP adapter, client examples and setup files](https://github.com/dstrat28/with-postage-agents) and [Agent Skill](https://github.com/dstrat28/with-postage-agents/blob/main/skills/with-postage/SKILL.md).\n':''}- [Remote MCP](${base}/mcp) via Streamable HTTP POST. No setup key. For Codex run \`codex mcp add with-postage --url ${base}/mcp\`. For Claude Code run \`claude mcp add --transport http with-postage ${base}/mcp\`.

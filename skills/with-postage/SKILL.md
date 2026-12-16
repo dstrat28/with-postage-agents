@@ -1,6 +1,6 @@
 ---
 name: with-postage
-description: Compare USPS letter prices, prepare one physical First-Class or Certified Mail letter from text or a PDF for human review, or check an existing With Postage draft. Use for domestic paper letters, not email, parcels or bulk mail.
+description: Use when someone asks to send a physical letter, mail a PDF, send snail mail through USPS, compare First-Class and Certified Mail prices, or check a With Postage draft. One domestic letter at a time. A person reviews and pays. Excludes email, parcels and bulk mail.
 ---
 
 # With Postage
@@ -16,6 +16,8 @@ Call `get_mailing_options` with `{}` or GET `https://withpostage.com/agent-capab
 First-Class has no recipient delivery confirmation. Certified adds tracking for delivery or an attempt. Certified with electronic Return Receipt adds a signature record when available. Never guarantee a date or legal sufficiency.
 
 ## Writing help or browser entry
+
+If the chat can only write, return the letter as plain text with the [editor link](https://withpostage.com/send) on a separate line. The sender can choose Print preview on their device before entering addresses. If they already have a PDF, offer the [PDF picker](https://withpostage.com/send?source=upload) instead. Say what remains for the sender to do. Opening a link never uploads a document or mails a letter.
 
 For help with wording alone, call `get_letter_template` with `{}` for titles or `{"id":"cancel-service"}` for one example. Send no other fields. For REST, read the [template catalog](https://withpostage.com/letter-templates.json) for relevant fields. Ask for the facts. Leave unknown personal details in brackets for the sender. Give them the editor link for the selected template and remind them to fill in all blanks. Never invent facts, deadlines or attachments.
 

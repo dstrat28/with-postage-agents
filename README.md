@@ -1,6 +1,8 @@
-# With Postage · USPS letters and Certified Mail for AI agents
+# With Postage · Physical mail MCP server for USPS letters
 
-Send a paper letter through USPS from a conversation, a PDF or an app. With Postage prints the pages and mails the envelope after **you** check the document, addresses and price in your browser and pay. Your agent can compare prices, prepare a draft and check status without holding a payment credential.
+Send a physical letter from a chat, a PDF or an app. With Postage prints and mails one U.S. letter through USPS after **you** review the document, addresses and price in your browser and pay. An AI agent can quote First-Class or Certified Mail, prepare a private draft and check its status without holding payment credentials.
+
+**Already have the text?** [Paste your letter](https://withpostage.com/send) and choose **Print preview**. See the page breaks, zoom in or read by page on your device before entering addresses or uploading anything. [How to mail a letter from ChatGPT or Claude](https://withpostage.com/ai-agent-mail).
 
 [Try a price check](https://withpostage.com/docs#prices) · [Letter templates](https://withpostage.com/templates) · [API reference](https://withpostage.com/openapi.json) · [Agent skill](skills/with-postage/SKILL.md) · [MCP adapter](src/agent.mjs)
 
@@ -27,6 +29,20 @@ Look for `mode: live`. Each `priceCents` is the **whole letter** in US cents for
 | An everyday letter without delivery confirmation | `first_class` |
 | Tracking for delivery or an attempt | `certified` |
 | Certified Mail plus a copy of the signature when available | `certified_receipt` |
+
+## Give the sender a price and a link
+
+From this repository, run one of these examples with Node 22 or later. No install, API key, account or personal data is required.
+
+```sh
+node examples/mailing-link.mjs text standard
+node examples/mailing-link.mjs pdf tracking
+node examples/mailing-link.mjs text signature
+```
+
+The [example](examples/mailing-link.mjs) fetches live prices and returns one JSON object. Use `text` or `pdf` with `standard`, `tracking` or `signature`. Quote the total in `priceCents` and give the sender the separate `url`. It opens the correct blank editor. The command can’t upload, create a draft or pay. With a connector, use `get_mailing_options` and its `editorUrl` or `uploadUrl` directly.
+
+A chat without web access can return just the letter in plain text, followed by [the editor link](https://withpostage.com/send). Never put the text, private files, addresses or credentials in a URL.
 
 ## Connect your agent
 

@@ -51,6 +51,27 @@ export async function getMailingOptions() {
   return result;
 }
 
+// Resolve a sender's requested evidence to the live price and a blank editor.
+// No address, document, file path, private link or message is accepted.
+export async function mailingLink(source, proof) {
+  const choices = { standard: 'first_class', tracking: 'certified', signature: 'certified_receipt' };
+  if (arguments.length !== 2 || !['text', 'pdf'].includes(source) ||
+      typeof proof !== 'string' || !Object.hasOwn(choices, proof)) {
+    throw new Error('Choose text or pdf, then standard, tracking or signature.');
+  }
+  const service = choices[proof];
+  const { services, currency, workflow } = await getMailingOptions();
+  const matches = services.filter(s => s.service === service);
+  const [option] = matches;
+  const url = editorUrl(service, source === 'pdf' ? 'upload' : 'write');
+  if (matches.length !== 1 || !Number.isSafeInteger(option.priceCents) || option.priceCents < 1 ||
+      option.tracking !== (proof !== 'standard') || option.electronicReturnReceipt !== (proof === 'signature') ||
+      workflow?.humanCheckoutRequired !== true || option[source === 'pdf' ? 'uploadUrl' : 'editorUrl'] !== url) {
+    throw new Error('Could not confirm this mailing option. Check current pricing before continuing.');
+  }
+  return { service, priceCents: option.priceCents, currency, url, draftCreated: false, humanCheckoutRequired: true };
+}
+
 function scoped({ id, token }) {
   return typeof id === 'string' && draftId.test(id) &&
     typeof token === 'string' && secret.test(token);
