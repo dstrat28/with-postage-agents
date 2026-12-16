@@ -42,6 +42,15 @@ test('both endpoints give the same sample prices, editor links and templates', a
     const { result: { structuredContent: quote } } = await call(path, 'get_mailing_options', {});
     assert.equal(quote.mode, 'sandbox');
     assert.equal(quote.links.mcp, base + path);
+    assert.equal(quote.workflow.accountRequired, false);
+    assert.equal(quote.workflow.minimumDepositCents, 0);
+    assert.equal(quote.workflow.subscriptionRequired, false);
+    assert.equal(quote.workflow.agentCanCreateDraft, path === full);
+    assert.equal(quote.workflow.agentCanReadStatus, path === full);
+    assert.equal(quote.workflow.agentCanPay, false);
+    assert.equal(quote.workflow.agentCanSend, false);
+    assert.equal(quote.workflow.webEditor.textPreviewOnDevice, true);
+    assert.equal(quote.workflow.humanCheckoutRequired, true);
     assert.deepEqual(quote.services.map(s => s.priceCents), [400, 1000, 1300]);
     assert.equal(quote.services[2].uploadUrl, base + '/send?source=upload&service=certified_receipt');
     const { result: { structuredContent: list } } = await call(path, 'get_letter_template', {});

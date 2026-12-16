@@ -42,6 +42,8 @@ node examples/mailing-link.mjs text signature
 
 The [example](examples/mailing-link.mjs) fetches live prices and returns one JSON object. Use `text` or `pdf` with `standard`, `tracking` or `signature`. Quote the total in `priceCents` and give the sender the separate `url`. It opens the correct blank editor. The command can’t upload, create a draft or pay. With a connector, use `get_mailing_options` and its `editorUrl` or `uploadUrl` directly.
 
+Check `workflow.agentCanCreateDraft` in the `get_mailing_options` result before asking for addresses. If it’s false or the sender wants to enter details privately, share the blank link. The sender reviews the final proof and pays on With Postage. A draft is never proof of mailing.
+
 A chat without web access can return just the letter in plain text, followed by [the editor link](https://withpostage.com/send). Never put the text, private files, addresses or credentials in a URL.
 
 ## Connect your agent

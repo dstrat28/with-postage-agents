@@ -10,12 +10,12 @@ const SUPPORTED = [MODERN, ...LEGACY];
 const JSON_LIMIT = 4_450_000;
 const PDF_LIMIT_BASE64 = Math.ceil(MAX_PDF / 3) * 4;
 
-const branding = {version:'1.3.0', websiteUrl:'https://withpostage.com/docs',
+const branding = {version:'1.4.0', websiteUrl:'https://withpostage.com/docs',
   icons:[{src:'https://withpostage.com/postage-icon.png',mimeType:'image/png',sizes:['192x192']}]};
 const serverInfo = {name:'with-postage', title:'With Postage', ...branding};
 const capabilities = {tools:{}};
 const discoveryCache = {ttlMs:300_000,cacheScope:'public'};
-const instructions = 'Use get_mailing_options for USPS prices and limits without collecting personal data. Use get_letter_template for wording or offer the selected service’s editorUrl or uploadUrl to keep the document and addresses out of chat. With permission, prepare one domestic U.S. letter as an unpaid draft, then share its private reviewUrl with the person. They alone review the document and complete checkout in the browser. Do not open checkout or supply payment details on their behalf. Save the draft id and private status token only for the requester. Do not guess addresses or claim a draft was mailed. Only live mode supports physical mail. Never request card details or private tokens in chat.';
+const instructions = 'To send a physical letter, start with get_mailing_options for USPS prices and limits without collecting personal data. Use get_letter_template for wording or offer the selected service’s editorUrl or uploadUrl to keep the document and addresses out of chat. With permission, prepare one domestic U.S. letter as an unpaid draft, then share its private reviewUrl with the person. They alone review the document and complete checkout in the browser. Do not open checkout or supply payment details on their behalf. Save the draft id and private status token only for the requester. Do not guess addresses or claim a draft was mailed. Only live mode supports physical mail. Never request card details or private tokens in chat.';
 
 const address = {
   type:'object', additionalProperties:false, required:['name','line1','city','state','zip'],
@@ -89,8 +89,8 @@ function templateSchema(full){
 
 export const mailTools = Object.freeze([
   {
-    name:'get_mailing_options',title:'Compare USPS letter prices',
-    description:'Get physical USPS letter prices, page and PDF limits, tracking, signature options and service links. Call with {} before collecting personal data. Share editorUrl or uploadUrl if the sender wants to enter details themselves. No draft, charge or mailing. Only live prices apply to real mail.',
+    name:'get_mailing_options',title:'Compare USPS letter prices and tracking',
+    description:'Check total USPS prices for physical mail, tracking, signature options, limits and human approval rules. Use {} without personal data. Offer editorUrl for local text preview or uploadUrl for a PDF. No draft or charge. Quote only live prices.',
     inputSchema:{type:'object',properties:{},additionalProperties:false},outputSchema:optionsSchema,
     annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false},
   },
@@ -101,8 +101,8 @@ export const mailTools = Object.freeze([
     annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false},
   },
   {
-    name:'create_mail_draft', title:'Prepare a mail draft',
-    description:'Prepare one physical USPS First-Class or Certified Mail letter and get a private link to review it on With Postage. Requires exact sender and recipient addresses and either text or PDF. Only creates an unpaid draft: does not buy postage, charge a card or mail anything.',
+    name:'create_mail_draft', title:'Prepare a physical letter for review',
+    description:'With permission, prepare one USPS First-Class or Certified Mail letter for human review. Requires exact sender and recipient addresses and text or PDF. Returns a private review link. Creates only an unpaid draft. It cannot pay or mail the letter.',
     inputSchema:draftSchema, outputSchema:draftResult,
     annotations:{readOnlyHint:false, destructiveHint:false, idempotentHint:false, openWorldHint:true},
   },
@@ -115,7 +115,7 @@ export const mailTools = Object.freeze([
 ]);
 
 const standardServer = {serverInfo,instructions,tools:mailTools,endpoint:'/mcp',docs:'/docs',
-  description:'Compare prices, find letter templates, prepare physical USPS letters for human review and check status.'};
+  description:'Physical mail for AI agents. Check prices and prepare a letter from text or a PDF for human review.'};
 // Use an explicit public allowlist. Checking a private order is also read-only,
 // but requires a credential and must never be available through this connection.
 const publicServer = {
@@ -273,12 +273,10 @@ async function mcp(req,context,server){
   let result;
   if (name==='get_mailing_options') {
     if (args!==undefined && (!record(args)||Object.keys(args).length)) return fail('Use an empty object. No addresses or letter content are needed.');
-    result=mailingOptions(context);
+    result=mailingOptions(context,{readOnly:server===publicServer});
     if(server===publicServer){
       const {templates,samplePdf,faq,composer,pricing,privacy,support}=result.links;
       result.links={docs:base+server.docs,mcp:base+server.endpoint,templates,samplePdf,faq,composer,pricing,privacy,support};
-      result.workflow={apiKeyRequired:false,agentCanCreateDraft:false,agentCanReadStatus:false,
-        agentCanPay:false,agentCanSend:false,humanCheckoutRequired:true};
     }
   } else if (name==='get_letter_template') {
     if (context.prelaunch) return fail('Templates are not available yet.');
@@ -317,12 +315,12 @@ function response(schema,description){
 function openapi(base,prelaunch=false){
   return {
     openapi:'3.1.0',
-    info:{title:'With Postage USPS Letter API',contact:{name:'With Postage support',url:base+'/support'},version:'1.3.0',description:prelaunch?'Public drafting and checkout have not opened. Do not attempt a live draft or payment. '+instructions:instructions},
+    info:{title:'With Postage USPS Letter API',contact:{name:'With Postage support',url:base+'/support'},version:branding.version,description:prelaunch?'Public drafting and checkout have not opened. Do not attempt a live draft or payment. '+instructions:instructions},
     servers:[{url:base}],externalDocs:{url:base+'/docs'},
     paths:{
       '/agent-capabilities.json':{get:{
         operationId:'getMailingOptions',summary:'Compare USPS prices and document limits without providing personal data',
-        description:'Returns service options, per-letter totals and public links to write or choose a PDF for a priced service. Only live prices apply to real mail. No account, address or document required.',
+        description:'Returns per-letter totals, human review requirements and links to preview text locally or select a PDF. Only live prices apply to real mail. No account, address or document required.',
         responses:{'200':response(optionsSchema,'Mailing options and available prices.')},
       }},
       ...prelaunch?{}:{'/letter-templates.json':{get:{

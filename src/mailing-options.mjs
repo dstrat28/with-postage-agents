@@ -14,7 +14,7 @@ export const exampleDraft = {
   body:'Dear Garden Club,\n\nThe first sunflowers opened this week. Thank you for sharing seeds with our class. We saved a few to plant next spring.\n\nWarmly,\nJamie',
 };
 
-export function mailingOptions({base,price,mode,prelaunch}){
+export function mailingOptions({base,price,mode,prelaunch},{readOnly=false}={}){
   const environment=prelaunch?'prelaunch':mode;
   const options=services.map(service=>{
     let priceCents=null;
@@ -36,9 +36,16 @@ export function mailingOptions({base,price,mode,prelaunch}){
     pricing:'One total per letter for 1 to '+MAX_PAGES+' content pages. Confirm the draft total before paying.',
     limits:{addresses:'50 U.S. states and DC only',recipients:1,maxPages:MAX_PAGES,maxBodyCharacters:MAX_BODY,
       maxSubjectCharacters:MAX_SUBJECT,maxPdfBytes:MAX_PDF,pdf:'Flattened, unlocked portrait US Letter (8.5 × 11 inches), no interactive fields, links or attachments.'},
-    workflow:{draftCostCents:0,apiKeyRequired:false,humanCheckoutRequired:true,agentCanPay:false,agentCanSend:false,unpaidReviewHours:48},
+    workflow:{
+      accountRequired:false,apiKeyRequired:false,subscriptionRequired:false,minimumDepositCents:0,
+      humanCheckoutRequired:true,agentCanPay:false,agentCanSend:false,
+      agentCanCreateDraft:!readOnly&&options.some(s=>s.priceCents!==null),agentCanReadStatus:!readOnly&&!prelaunch,
+      ...(readOnly||prelaunch?{}:{draftCostCents:0,unpaidReviewHours:48}),
+      ...(prelaunch?{}:{webEditor:{textPreviewOnDevice:true,pdfCheckOnDevice:true,uploadsOn:'Create draft'}}),
+    },
     links:{docs:base+'/docs',mcp:base+'/mcp',openapi:base+'/openapi.json',instructions:base+'/llms.txt',
       ...(prelaunch?{}:{templates:base+'/letter-templates.json',samplePdf:base+'/sample-letter.pdf',faq:base+'/faq'}),
+      ...(environment==='live'&&base==='https://withpostage.com'?{comparisonData:base+'/compare.json',chatGuide:base+'/ai-agent-mail'}:{}),
       composer:base+'/send',pricing:base+'/mailing-prices',privacy:base+'/privacy',support:base+'/support'},
   };
 }
@@ -51,10 +58,14 @@ export const optionsSchema={
     services:{type:'array',items:{type:'object',required:['service','name','description','priceCents','tracking','electronicReturnReceipt'],
       properties:{service:{type:'string',enum:services.map(x=>x.service)},name:{type:'string'},description:{type:'string'},
         priceCents:{type:['integer','null'],description:'Total per eligible letter in USD cents. Null means unavailable. Only live mode represents real prices.'},
-        editorUrl:{type:'string',format:'uri',description:'Open a blank editor for this service. The sender enters their own text and addresses.'},
+        editorUrl:{type:'string',format:'uri',description:'Preview pasted text on-device before entering addresses. Opening the editor creates no draft.'},
         uploadUrl:{type:'string',format:'uri',description:'Choose a PDF and enter addresses in the browser for this service. Opening the link uploads nothing.'},
         tracking:{type:'boolean'},electronicReturnReceipt:{type:'boolean'}}}},
     includes:{type:'array',items:{type:'string'}},pricing:{type:'string'},
-    limits:{type:'object'},workflow:{type:'object'},links:{type:'object'},
+    limits:{type:'object'},workflow:{type:'object',properties:{
+      accountRequired:{type:'boolean'},subscriptionRequired:{type:'boolean'},minimumDepositCents:{type:'integer',minimum:0},
+      apiKeyRequired:{type:'boolean'},humanCheckoutRequired:{type:'boolean'},agentCanPay:{type:'boolean'},agentCanSend:{type:'boolean'},
+      agentCanCreateDraft:{type:'boolean'},agentCanReadStatus:{type:'boolean'},webEditor:{type:'object'},
+    }},links:{type:'object'},
   },
 };

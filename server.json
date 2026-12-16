@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.withpostage/usps-letters-and-certified-mail",
   "title": "With Postage — USPS Letters and Certified Mail",
-  "description": "Check USPS prices, find templates and draft First-Class or Certified letters for human approval.",
-  "version": "1.3.0",
+  "description": "Physical mail for AI agents. Check prices and prepare a letter from text or a PDF for human review.",
+  "version": "1.4.0",
   "websiteUrl": "https://withpostage.com/docs",
   "icons": [
     {
