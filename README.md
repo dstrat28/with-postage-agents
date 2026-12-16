@@ -16,19 +16,23 @@ Send a physical letter from a chat, a PDF or an app. With Postage prints and mai
 
 > Use With Postage to compare First-Class and Certified Mail for a four-page PDF. What would adding an electronic Return Receipt cost? Only check prices.
 
-No account, API key or prepaid balance is required. With no connector, run this read-only request.
+**One U.S. letter, 1–5 black-and-white pages.** The total covers printing, a separate address sheet, envelope and USPS postage. No account, API key or prepaid balance is required. These USD examples were checked on December 16, 2026. [Confirm current rates](https://withpostage.com/mailing-prices) before quoting.
+
+| USPS service | Total | Delivery information | Open a blank editor |
+| --- | ---: | --- | --- |
+| First-Class Mail | $2.99 | No delivery confirmation | [Text](https://withpostage.com/send?service=first_class) · [PDF](https://withpostage.com/send?source=upload&service=first_class) |
+| Certified Mail | $9.99 | Track delivery or an attempt | [Text](https://withpostage.com/send?service=certified) · [PDF](https://withpostage.com/send?source=upload&service=certified) |
+| Certified Mail with Electronic Return Receipt | $12.99 | Tracking and a signature record when available | [Text](https://withpostage.com/send?service=certified_receipt) · [PDF](https://withpostage.com/send?source=upload&service=certified_receipt) |
+
+Opening a link shares no letter or address. A chat without a connector can send the link and let you finish in the browser.
+
+To check live totals without a connector, run this read-only request.
 
 ```sh
 curl -fsS https://withpostage.com/agent-capabilities.json
 ```
 
-Look for `mode: live`. Each `priceCents` is the **whole letter** in US cents for 1–5 black-and-white content pages, including a separate address sheet, printing, envelope and postage. A missing price is unavailable. [Check current rates](https://withpostage.com/mailing-prices).
-
-| Need | Choose |
-| --- | --- |
-| An everyday letter without delivery confirmation | `first_class` |
-| Tracking for delivery or an attempt | `certified` |
-| Certified Mail plus a copy of the signature when available | `certified_receipt` |
+Look for `mode: live`. Each `priceCents` is the total in US cents for `first_class`, `certified` or `certified_receipt`. A missing price is unavailable. If the lookup fails, share the [pricing page](https://withpostage.com/mailing-prices) and leave the current price unconfirmed.
 
 ## Give the sender a price and a link
 
@@ -137,11 +141,12 @@ Payment, printing, USPS handoff and delivery are separate events. If an outcome 
 
 ## Use the JavaScript example
 
-Node 22 or later, with no dependencies. The first two commands read public prices and sample wording. The tests run offline.
+Node 22 or later, with no dependencies. The first two commands read public prices and sample wording. The third checks this table and all six links against the live catalog. The tests run offline.
 
 ```sh
 node examples/prices.mjs
 node examples/check-mcp.mjs
+node examples/check-readme.mjs
 node --test
 ```
 
