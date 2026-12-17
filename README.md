@@ -38,7 +38,7 @@ Look for `mode: live`. Each `priceCents` is the total in US cents for `first_cla
 
 ## Give the sender a price and a link
 
-From this repository, run one of these examples with Node 22 or later. No install, API key, account or personal data is required.
+Choose the [Python MCP example](#check-usps-prices-with-python) or run the JavaScript example below with Node 22 or later. Both return the same JSON fields. Neither needs an account, API key or personal data.
 
 ```sh
 node examples/mailing-link.mjs pdf compare
@@ -63,6 +63,18 @@ The [example](examples/mailing-link.mjs) fetches live prices and returns one JSO
 Check `workflow.agentCanCreateDraft` in the `get_mailing_options` result before asking for addresses. If it’s false or the sender wants to enter details privately, share the blank link. The sender reviews the final proof and pays on With Postage. A draft is never proof of mailing.
 
 A chat without web access can return just the letter in plain text, followed by [the editor link](https://withpostage.com/send). Never put the text, private files, addresses or credentials in a URL.
+
+## Check USPS prices with Python
+
+The [Python example](examples/mailing_links.py) uses the [official MCP client](https://py.sdk.modelcontextprotocol.io/client/) to call `get_mailing_options` on the read-only connection. It takes only a format. Use `pdf` to offer a blank upload page or `text` for the editor. Leave the document, file path and addresses out of the command.
+
+```sh
+uv run examples/mailing_links.py pdf
+```
+
+[uv](https://docs.astral.sh/uv/guides/scripts/) manages the script’s dependency separately. In a Python 3.10+ environment with `mcp==2.3.0` installed, you can also run `python examples/mailing_links.py text`. The sender chooses a service, reviews the letter and pays in their browser.
+
+To use the [same function](examples/mailing_links.py) in an async Python app, import `compare_mailing_links` and call `await compare_mailing_links("pdf")`. To run the offline Python tests from the repository root, use `python -m unittest discover -s test`.
 
 ## Check the cost of four extra pages
 
@@ -118,6 +130,7 @@ For the [read-only connection](https://withpostage.com/docs#read-only), substitu
 | Cursor | [`.cursor/mcp.json`](config/cursor.json) |
 | VS Code | [`.vscode/mcp.json`](config/vscode.json) |
 | Gemini CLI | [`.gemini/settings.json`](config/gemini.json) |
+| Python | [Compare live prices using the read-only MCP client](#check-usps-prices-with-python) |
 | ChatGPT, Claude, Gemini | [Custom connection instructions](https://withpostage.com/docs#setup) where the account and workspace allow it |
 | Agent Skills clients | [Add the skill to your project](#add-the-skill-to-your-project) |
 
@@ -164,7 +177,11 @@ Use exact sender and recipient addresses in the 50 U.S. states or DC. Supply tex
 
 The review URL includes a secret after `#`. Give the complete link only to the intended person. Anyone with it can see the PDF and addresses. Unpaid links expire after 48 hours. Keep links, tokens and real input files out of logs, issues, shared chats and Git. Never ask for payment credentials in chat.
 
-Payment, printing, USPS handoff and delivery are separate events. If an outcome is uncertain, check the existing draft or [contact support](https://withpostage.com/support) before making another. [How tracking works](https://withpostage.com/how-mail-tracking-works). For a delivered order with electronic Return Receipt, [request the signature record through USPS](https://withpostage.com/faq#receipt) when available.
+Payment, printing, USPS handoff and delivery are separate events. If an outcome is uncertain, check the existing draft or [contact support](https://withpostage.com/support) before making another.
+
+If a Certified Mail order shows `mailed` and `trackingNumber` is `null`, tell the sender that USPS tracking is included. The number can arrive after the mailing notice. To find it, the sender can select **View Your Order** in their confirmation email. An agent with the original authorization can [check that same order later](https://withpostage.com/docs#api-status). Never ask for the private token in chat.
+
+[How tracking works](https://withpostage.com/how-mail-tracking-works) · [Request a signature record after delivery with Electronic Return Receipt](https://withpostage.com/faq#receipt)
 
 ## Use the JavaScript example
 
