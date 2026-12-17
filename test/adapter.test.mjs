@@ -45,6 +45,8 @@ test('clients that expect a single schema type can still distinguish null from a
   assert.deepEqual(service.properties.priceCents.anyOf, [{ type: 'integer' }, { type: 'null' }]);
   const status = fields('get_mail_status');
   assert.deepEqual(status.trackingNumber.anyOf, [{ type: 'string' }, { type: 'null' }]);
+  assert.match(status.trackingNumber.description, /Certified Mail.*null.*same order later/);
+  assert.match(status.trackingUrl.description, /USPS link.*mailing.*number/);
   for (const field of ['trackingUrl', 'returnReceiptUrl']) {
     assert.deepEqual(status[field].anyOf, [{ type: 'string', format: 'uri' }, { type: 'null' }]);
   }
@@ -74,6 +76,21 @@ test('both endpoints give the same sample prices, editor links and templates', a
       assert.equal(entry.editorUrl, base + '/send?template=' + id);
       assert.ok(entry.body && entry.fields.length);
     }
+  }
+});
+
+test('authorized status keeps a pending number distinct from an available USPS link', async () => {
+  const key = { id: 'fictional', token: 'fictional-secret' };
+  for (const trackingNumber of [null, '9407000000000000000000']) {
+    const trackingUrl = trackingNumber && 'https://tools.usps.com/go/TrackConfirmAction?tLabels=' + trackingNumber;
+    const order = { id: key.id, service: 'certified', status: 'mailed', trackingNumber, trackingUrl };
+    const env = { ...context, status: async (id, token) => {
+      assert.deepEqual({ id, token }, key);
+      return { ...order, token, recipient: 'omit' };
+    }};
+    const { result } = await call(full, 'get_mail_status', key, env);
+    assert.deepEqual(result.structuredContent, order);
+    assert.deepEqual(JSON.parse(result.content[0].text), order);
   }
 });
 

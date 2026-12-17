@@ -70,8 +70,10 @@ const statusResult = {
   properties:{
     id:{type:'string'}, mode:{type:'string'}, status:{type:'string'},
     service:draftSchema.properties.service,pages:{type:'integer'},priceCents:{type:'integer'},createdAt:{type:'string',format:'date-time'},
-    trackingNumber:{anyOf:[{type:'string'},{type:'null'}]},
-    trackingUrl:nullableTrackingUrl,returnReceiptUrl:nullableTrackingUrl,expiresAt:{type:'string',format:'date-time'},
+    trackingNumber:{anyOf:[{type:'string'},{type:'null'}],
+      description:'For Certified Mail marked mailed, null means we have not received the number yet. Tracking is included. Check the same order later. A number alone does not confirm mailing.'},
+    trackingUrl:{...nullableTrackingUrl,description:'USPS link for the requester once both mailing and the Certified Mail number are recorded. Never substitute a review link or token.'},
+    returnReceiptUrl:nullableTrackingUrl,expiresAt:{type:'string',format:'date-time'},
   },
   required:['id','status'],
 };
@@ -399,6 +401,8 @@ Each address requires name, line1, city, two-letter state and ZIP (string, ZIP+4
 
 3. On success (REST 201), check mode, service, pages and priceCents. Give the intended person the complete reviewUrl privately and stop before checkout. Unpaid review links expire after 48 hours. A review URL includes a private access fragment. Anyone with it can see the document and addresses. Preserve the fragment. Never publish links, tokens or document data in shared logs.
 4. For follow-up use \`get_mail_status\` with id and token or GET ${base}/api/drafts/{id} with Authorization: Bearer <token> for this draft only. Do not ask the user to paste a private draft token into chat. Draft, paid and printer acceptance do not establish mailing. Report USPS handoff or delivery only when recorded. A delivery attempt is not delivery.
+
+For a mailed Certified letter with a null trackingNumber, tell the sender that tracking is included and the number will appear on their order page. Check that same order later. Share trackingUrl privately with the requester when available. A number alone does not confirm mailing.
 
 For certified_receipt after delivery, returnReceiptUrl opens USPS tracking. The person requests the electronic signature record from USPS there. The tracking page alone is not the signature record.
 

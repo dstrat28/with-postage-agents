@@ -40,4 +40,6 @@ Use `get_mail_status` with the matching `id` and `token`, or GET `https://withpo
 
 Report only confirmed events. Printer acceptance does not establish USPS handoff. An attempt does not establish delivery. After a timeout or ambiguous result, reconcile the existing draft before retrying. For `needs_review`, direct the requester to [support](https://withpostage.com/support) without preparing a duplicate.
 
+If a Certified letter is marked `mailed` and `trackingNumber` is null, tell the sender that USPS tracking is included and the number will appear on their order page. Check the same order later. When `trackingUrl` is available, share it privately with the requester. A number alone does not confirm mailing. First-Class letters have no USPS tracking link.
+
 For a delivered `certified_receipt` order, explain [how to request the signature](https://withpostage.com/faq#receipt) when available. The USPS tracking page itself does not contain the signature record.

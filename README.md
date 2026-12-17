@@ -181,6 +181,8 @@ Payment, printing, USPS handoff and delivery are separate events. If an outcome 
 
 If a Certified Mail order shows `mailed` and `trackingNumber` is `null`, tell the sender that USPS tracking is included. The number can arrive after the mailing notice. To find it, the sender can select **View Your Order** in their confirmation email. An agent with the original authorization can [check that same order later](https://withpostage.com/docs#api-status). Never ask for the private token in chat.
 
+Once the order has both a mailing update and a tracking number, `trackingUrl` links directly to USPS. Share it privately with the sender. A number can be assigned earlier, so use `status` to confirm mailing. First-Class letters have no USPS tracking link.
+
 [How tracking works](https://withpostage.com/how-mail-tracking-works) · [Request a signature record after delivery with Electronic Return Receipt](https://withpostage.com/faq#receipt)
 
 ## Use the JavaScript example
