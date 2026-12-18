@@ -15,7 +15,7 @@ Call `get_mailing_options` with `{}` or GET `https://withpostage.com/agent-capab
 
 For a comparison, use one price lookup. Check `limits.maxPages` and the document limits. Each `priceCents` covers the whole eligible letter. Do not multiply by page count. Report `workflow.minimumDepositCents` separately when asked. Zero means no prepaid balance is needed. If the value is missing, leave it unconfirmed.
 
-First-Class has no recipient delivery confirmation. Certified adds tracking for delivery or an attempt. Certified with Electronic Return Receipt adds a signature record when available. Never guarantee a date or legal sufficiency.
+First-Class has no delivery confirmation. Certified adds tracking for delivery or an attempt. Certified with Electronic Return Receipt adds a signature record when available. Never guarantee a date or legal sufficiency.
 
 If asked about a receipt, give both `certified` and `certified_receipt` totals. The latter already includes the receipt. Subtract the two confirmed totals to calculate the extra cost. If either is unavailable, skip the difference and identify the missing option. When links are requested, label each one with its service.
 

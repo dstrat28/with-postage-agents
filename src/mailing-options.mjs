@@ -1,9 +1,9 @@
 import {MAX_PAGES, MAX_PDF, MAX_SUBJECT, MAX_BODY} from './mail-limits.mjs';
 
 export const services = [
-  {service:'first_class', name:'First-Class Mail', description:'For everyday letters. No recipient delivery confirmation.', tracking:false, electronicReturnReceipt:false},
+  {service:'first_class', name:'First-Class Mail', description:'For everyday letters. No delivery confirmation', tracking:false, electronicReturnReceipt:false},
   {service:'certified', name:'Certified Mail', description:'Track delivery or a delivery attempt.', tracking:true, electronicReturnReceipt:false},
-  {service:'certified_receipt', name:'Certified Mail with electronic Return Receipt', description:'Adds a copy of the signature when USPS makes it available.', tracking:true, electronicReturnReceipt:true},
+  {service:'certified_receipt', name:'Certified Mail with electronic Return Receipt', description:'Adds a copy of the signature.', tracking:true, electronicReturnReceipt:true},
 ];
 
 export const exampleDraft = {
