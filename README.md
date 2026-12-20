@@ -24,7 +24,7 @@ Send a physical letter from a chat, a PDF or an app. With Postage prints and mai
 
 | USPS service | Total | Delivery information | Open a blank editor |
 | --- | ---: | --- | --- |
-| First-Class Mail | $2.99 | No delivery confirmation | [Text](https://withpostage.com/send?service=first_class) · [PDF](https://withpostage.com/send?source=upload&service=first_class) |
+| First-Class Mail | $1.99 | No delivery confirmation | [Text](https://withpostage.com/send?service=first_class) · [PDF](https://withpostage.com/send?source=upload&service=first_class) |
 | Certified Mail | $9.99 | Track delivery or an attempt | [Text](https://withpostage.com/send?service=certified) · [PDF](https://withpostage.com/send?source=upload&service=certified) |
 | Certified Mail with Electronic Return Receipt | $12.99 | Track delivery and request a signature copy | [Text](https://withpostage.com/send?service=certified_receipt) · [PDF](https://withpostage.com/send?source=upload&service=certified_receipt) |
 
