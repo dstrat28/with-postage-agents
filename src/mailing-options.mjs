@@ -1,5 +1,7 @@
 import {MAX_PAGES, MAX_PDF, MAX_SUBJECT, MAX_BODY} from './mail-limits.mjs';
 
+export const BROWSER_CHECKOUT_START_HOURS=20;
+
 export const services = [
   {service:'first_class', name:'First-Class Mail', description:'For everyday letters. No delivery confirmation', tracking:false, electronicReturnReceipt:false},
   {service:'certified', name:'Certified Mail', description:'Track delivery or a delivery attempt.', tracking:true, electronicReturnReceipt:false},
@@ -41,6 +43,7 @@ export function mailingOptions({base,price,mode,prelaunch},{readOnly=false}={}){
       humanCheckoutRequired:true,agentCanPay:false,agentCanSend:false,
       agentCanCreateDraft:!readOnly&&options.some(s=>s.priceCents!==null),agentCanReadStatus:!readOnly&&!prelaunch,
       ...(readOnly||prelaunch?{}:{draftCostCents:0,unpaidReviewHours:48}),
+      ...(!readOnly&&environment==='live'?{browserCheckoutStartHours:BROWSER_CHECKOUT_START_HOURS}:{}),
       ...(prelaunch?{}:{webEditor:{textPreviewOnDevice:true,pdfCheckOnDevice:true,uploadsOn:'Create draft'}}),
     },
     links:{docs:base+'/docs',mcp:base+'/mcp',openapi:base+'/openapi.json',instructions:base+'/llms.txt',
@@ -66,6 +69,8 @@ export const optionsSchema={
       accountRequired:{type:'boolean'},subscriptionRequired:{type:'boolean'},minimumDepositCents:{type:'integer',minimum:0},
       apiKeyRequired:{type:'boolean'},humanCheckoutRequired:{type:'boolean'},agentCanPay:{type:'boolean'},agentCanSend:{type:'boolean'},
       agentCanCreateDraft:{type:'boolean'},agentCanReadStatus:{type:'boolean'},webEditor:{type:'object'},
+      unpaidReviewHours:{type:'integer',description:'Lifetime of the unpaid review link from draft creation, in hours.'},
+      browserCheckoutStartHours:{type:'integer',description:'Time from live draft creation to open browser checkout, in hours. Issued payment sessions have their own deadlines.'},
     }},links:{type:'object'},
   },
 };

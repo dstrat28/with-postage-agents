@@ -52,6 +52,26 @@ test('clients that expect a single schema type can still distinguish null from a
   }
 });
 
+test('the live draft workflow and skill distinguish browser checkout from review access', async () => {
+  const skill = await readFile(new URL('../skills/with-postage/SKILL.md', import.meta.url), 'utf8');
+  const live = { ...context, mode: 'live' };
+  for (const path of [limited, full]) {
+    for (const config of [context, live]) {
+      const { result: { structuredContent: quote } } = await call(path, 'get_mailing_options', {}, config);
+      const { workflow } = quote;
+      assert.equal(workflow.browserCheckoutStartHours, path === full && config === live ? 20 : undefined);
+      assert.equal(workflow.unpaidReviewHours, path === full ? 48 : undefined);
+      assert.equal(workflow.agentCanPay, false);
+      assert.equal(workflow.agentCanSend, false);
+    }
+  }
+  assert.match(skill, /start browser checkout within 20 hours/);
+  assert.match(skill, /unpaid review link lasts \*\*48 hours/);
+  assert.match(skill, /payment may have started, check the existing order/);
+  assert.match(skill, /Stop before checkout/);
+  assert.match(skill, /request the signature record from USPS using the tracking number/);
+});
+
 test('both endpoints give the same sample prices, editor links and templates', async () => {
   for (const path of [limited, full]) {
     const { result: { structuredContent: quote } } = await call(path, 'get_mailing_options', {});
@@ -119,4 +139,18 @@ test('only the full connection can pass a valid draft to an injected handler', a
   const { result } = await call(full, 'create_mail_draft', sample, env);
   assert.equal(drafts, 1);
   assert.deepEqual(result.structuredContent, { id: 'fictional', status: 'draft', mode: 'sandbox' });
+});
+
+test('both Copilot configurations list exactly the tools advertised by their endpoint', async () => {
+  for (const path of [full, limited]) {
+    const suffix = path === limited ? '-read-only' : '';
+    const file = new URL('../config/copilot' + suffix + '.json', import.meta.url);
+    const config = JSON.parse(await readFile(file, 'utf8'));
+    const { result: { tools } } = await rpc(path, 'tools/list', {});
+    assert.deepEqual(config, {
+      mcpServers: {
+        ['with-postage' + suffix]: { type: 'http', url: 'https://withpostage.com' + path, tools: tools.map(t => t.name) }
+      }
+    });
+  }
 });

@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "with-postage": {
+      "type": "http",
+      "url": "https://withpostage.com/mcp",
+      "tools": [
+        "get_mailing_options",
+        "get_letter_template",
+        "create_mail_draft",
+        "get_mail_status"
+      ]
+    }
+  }
+}

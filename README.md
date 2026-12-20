@@ -2,7 +2,7 @@
 
 Send a physical letter from a chat, a PDF or an app. With Postage prints and mails one U.S. letter through USPS after **you** review the document, addresses and price in your browser and pay. An AI agent can quote First-Class or Certified Mail, prepare a private draft and check its status without holding payment credentials.
 
-**Already have the text?** [Paste your letter](https://withpostage.com/send) and choose **Print preview**. See the page breaks, zoom in or read by page on your device before entering addresses or uploading anything. [How to mail a letter from ChatGPT or Claude](https://withpostage.com/ai-agent-mail).
+**Already have the text?** [Paste your letter](https://withpostage.com/send) and choose **Print preview**. Check the page breaks on your device before you enter either address. Choose **Create draft** to upload the text and addresses for private review. [How to mail a letter from ChatGPT or Claude](https://withpostage.com/ai-agent-mail).
 
 **Have a PDF on your computer?** [Choose your file](https://withpostage.com/send?source=upload) and select **Preview PDF** after the local check. You can see each page of an eligible document without sharing it in chat or hosting a public copy. The browser uploads the document when you choose **Create draft**. Printing is black and white.
 
@@ -14,17 +14,21 @@ Send a physical letter from a chat, a PDF or an app. With Postage prints and mai
 | Look up prices and templates only, with no access to letters or orders | `https://withpostage.com/mcp/read-only` |
 | Write without a connector | [Copy a template prompt](https://withpostage.com/templates) and [finish in your browser](https://withpostage.com/send) |
 
-## Try it with no personal information
+<a name="try-it-with-no-personal-information"></a>
 
-> I need to mail a five-page PDF by USPS Certified Mail. Compare the total with and without Electronic Return Receipt, including any minimum deposit. Give me both links so I can preview it myself. Don't ask for a file or addresses, create a draft or send anything.
+## Check mailing prices
 
-**One U.S. letter, 1–5 black-and-white pages.** The total covers printing, a separate address sheet, envelope and USPS postage. No account, API key or prepaid balance is required. These USD examples were checked on December 16, 2026. [Confirm current rates](https://withpostage.com/mailing-prices) before quoting.
+> I need to mail a letter through USPS. Use With Postage to compare First-Class and Certified Mail, including the optional Electronic Return Receipt. Show each total with postage and the link to write or upload my letter. Only check prices.
+
+**One U.S. letter, 1–5 black-and-white pages.** The total covers printing, a separate address sheet, envelope and USPS postage. No account, API key or prepaid balance is required. These USD examples were checked on December 20, 2026. [Confirm current rates](https://withpostage.com/mailing-prices) before quoting.
 
 | USPS service | Total | Delivery information | Open a blank editor |
 | --- | ---: | --- | --- |
 | First-Class Mail | $2.99 | No delivery confirmation | [Text](https://withpostage.com/send?service=first_class) · [PDF](https://withpostage.com/send?source=upload&service=first_class) |
 | Certified Mail | $9.99 | Track delivery or an attempt | [Text](https://withpostage.com/send?service=certified) · [PDF](https://withpostage.com/send?source=upload&service=certified) |
-| Certified Mail with Electronic Return Receipt | $12.99 | Tracking and a signature record when available | [Text](https://withpostage.com/send?service=certified_receipt) · [PDF](https://withpostage.com/send?source=upload&service=certified_receipt) |
+| Certified Mail with Electronic Return Receipt | $12.99 | Track delivery and request a signature copy | [Text](https://withpostage.com/send?service=certified_receipt) · [PDF](https://withpostage.com/send?source=upload&service=certified_receipt) |
+
+For [a letter without a printer](https://withpostage.com/send-a-letter-online), paste your text and choose First-Class Mail. If you need tracking, you can [send a PDF by Certified Mail](https://withpostage.com/send?source=upload&service=certified). Add Electronic Return Receipt to [request a signature copy after delivery](https://withpostage.com/faq#receipt).
 
 Opening a link shares no letter or address. A chat without a connector can send the link and let you finish in the browser.
 
@@ -78,7 +82,7 @@ To use the [same function](examples/mailing_links.py) in an async Python app, im
 
 ## Check the cost of four extra pages
 
-How much more does a five-page letter cost than a one-page letter? In [With Postage’s comparison](https://withpostage.com/compare#page-costs) of rates checked December 15–16, 2026, the median change was **$0.80 for all four extra pages**. That held for First-Class Mail (11 other providers), Certified Mail (9) and Certified Mail with Electronic Return Receipt (8). The groups overlap. With Postage charges the same price for one to five pages and is excluded from the sample.
+With Postage charges the same price for one to five pages. Use [the current comparison](https://withpostage.com/compare#page-costs) to see how much other providers charge for four extra pages. The example calculates the median for each USPS service separately using only providers with both a one-page and a five-page price. It excludes With Postage.
 
 ```sh
 node examples/page-costs.mjs
@@ -101,9 +105,9 @@ To inspect the available skill without installing it, run `npx skills add dstrat
 
 Try a request without naming a provider in a new chat with web or MCP access.
 
-> I need to mail a four-page PDF to a U.S. address and get proof of delivery. Compare tracking with a signature receipt. Show me the total for each and a link where I can choose my own file. Don’t create a draft.
+> I need to mail a PDF to a U.S. address and get proof of delivery. Compare tracking with a signature receipt. Show me the total for each and a link where I can choose my own file. Don’t create a draft.
 
-Look for two current totals and two blank PDF links. Certified Mail shows delivery or an attempt. Electronic Return Receipt adds a signature record when available. The agent can explain that difference without seeing the file or either address.
+Look for two current totals and two blank PDF links. Certified Mail shows delivery or an attempt. Electronic Return Receipt lets you request a signature record after delivery. The agent can explain that difference without seeing the file or either address.
 
 ## Connect your agent
 
@@ -121,14 +125,15 @@ codex mcp add with-postage --url https://withpostage.com/mcp
 claude mcp add --transport http with-postage https://withpostage.com/mcp
 ```
 
-For the [read-only connection](https://withpostage.com/docs#read-only), substitute `https://withpostage.com/mcp/read-only` in the command or configuration. Use one connection at a time. To keep documents out of chat, ask for the relevant editor or upload link.
+For the [read-only connection](https://withpostage.com/docs#read-only), substitute `https://withpostage.com/mcp/read-only` in the command or configuration. Choose one connection. Adding the read-only server leaves any existing full connection active.
 
 **Other clients** can use the server entry below. Merge it with your existing settings.
 
 | Client | Configuration |
 | --- | --- |
 | Cursor | [`.cursor/mcp.json`](config/cursor.json) |
-| VS Code | [`.vscode/mcp.json`](config/vscode.json) |
+| VS Code with GitHub Copilot | Merge the [server entry](config/copilot.json) into `.mcp.json` at the workspace root. For prices and templates alone, use [read-only setup](config/copilot-read-only.json). [Other Copilot locations](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) |
+| VS Code with the legacy Local harness | [`.vscode/mcp.json`](config/vscode.json) for existing editor-managed settings |
 | Gemini CLI | [`.gemini/settings.json`](config/gemini.json) |
 | Python | [Compare live prices using the read-only MCP client](#check-usps-prices-with-python) |
 | ChatGPT, Claude, Gemini | [Custom connection instructions](https://withpostage.com/docs#setup) where the account and workspace allow it |
@@ -149,7 +154,9 @@ const example = await getLetterTemplate('cancel-service');
 console.log(example.fields, example.editorUrl);
 ```
 
-## Keep your document and addresses out of chat
+<a name="keep-your-document-and-addresses-out-of-chat"></a>
+
+## Open the right editor from an agent
 
 Each priced service includes an `editorUrl` and an `uploadUrl`. An assistant can link to the selected [editor or PDF upload](https://withpostage.com/docs#handoff) without creating a draft. The link contains only the service and file mode. Never put letter text, addresses or private file links in query parameters.
 
@@ -160,7 +167,7 @@ const pasteLetter = editorUrl('first_class');
 const selectFile = editorUrl('certified_receipt', 'upload');
 ```
 
-Opening the [Certified PDF link with electronic Return Receipt](https://withpostage.com/send?source=upload&service=certified_receipt) lets the person select a file on their device. Preview letter uploads the letter and addresses to With Postage for review.
+Opening the [Certified PDF link with Electronic Return Receipt](https://withpostage.com/send?source=upload&service=certified_receipt) lets the sender choose a file. **Preview PDF** shows the pages on their device. **Create draft** sends the PDF and both addresses to With Postage for review. To try the layout without a personal file, use the [fictional sample](https://withpostage.com/sample-letter.pdf).
 
 ## Prepare one real letter
 
@@ -175,7 +182,7 @@ Use exact sender and recipient addresses in the 50 U.S. states or DC. Supply tex
 | `create_mail_draft` | `POST /api/drafts` | Creates one unpaid draft with an expiring private review URL. |
 | `get_mail_status` | `GET /api/drafts/{id}` | Checks the matching draft using its own private token. |
 
-The review URL includes a secret after `#`. Give the complete link only to the intended person. Anyone with it can see the PDF and addresses. Unpaid links expire after 48 hours. Keep links, tokens and real input files out of logs, issues, shared chats and Git. Never ask for payment credentials in chat.
+The review URL includes a secret after `#`. Give the complete link only to the intended person. Anyone with it can see the PDF and addresses. For live mail, the sender must start browser checkout within 20 hours of creating the draft. An unpaid review link expires after 48 hours. If checkout has already started or payment is uncertain, check the existing order before preparing another draft. Keep links, tokens and real input files out of logs, issues, shared chats and Git. Never ask for payment credentials in chat.
 
 Payment, printing, USPS handoff and delivery are separate events. If an outcome is uncertain, check the existing draft or [contact support](https://withpostage.com/support) before making another.
 

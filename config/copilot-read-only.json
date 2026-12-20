@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "with-postage-read-only": {
+      "type": "http",
+      "url": "https://withpostage.com/mcp/read-only",
+      "tools": [
+        "get_mailing_options",
+        "get_letter_template"
+      ]
+    }
+  }
+}

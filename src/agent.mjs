@@ -15,7 +15,7 @@ const branding = {version:'1.4.1', websiteUrl:'https://withpostage.com/docs',
 const serverInfo = {name:'with-postage', title:'With Postage', ...branding};
 const capabilities = {tools:{}};
 const discoveryCache = {ttlMs:300_000,cacheScope:'public'};
-const instructions = 'To send a physical letter, start with get_mailing_options for USPS prices and limits without collecting personal data. Use get_letter_template for wording or offer the selected service’s editorUrl or uploadUrl to keep the document and addresses out of chat. With permission, prepare one domestic U.S. letter as an unpaid draft, then share its private reviewUrl with the person. They alone review the document and complete checkout in the browser. Do not open checkout or supply payment details on their behalf. Save the draft id and private status token only for the requester. Do not guess addresses or claim a draft was mailed. Only live mode supports physical mail. Never request card details or private tokens in chat.';
+const instructions = 'To send a physical letter, start with get_mailing_options for USPS prices and limits without collecting personal data. Use get_letter_template for wording or offer the selected service’s editorUrl or uploadUrl to keep the document and addresses out of chat. With permission, prepare one domestic U.S. letter as an unpaid draft, then share its private reviewUrl with the person. They alone review the document and complete checkout in the browser. For live mail, tell them to start checkout within 20 hours of draft creation. Do not open checkout or supply payment details on their behalf. Save the draft id and private status token only for the requester. Do not guess addresses or claim a draft was mailed. Only live mode supports physical mail. Never request card details or private tokens in chat.';
 
 const address = {
   type:'object', additionalProperties:false, required:['name','line1','city','state','zip'],
@@ -48,7 +48,7 @@ const draftResult = {
     reviewUrl:{type:'string',format:'uri',description:'Private browser link to review the print proof and approve checkout.'},
     proofUrl:{type:'string',format:'uri',description:'Private browser link that opens the PDF preview.'},
     service:draftSchema.properties.service,pages:{type:'integer',minimum:1,maximum:MAX_PAGES},
-    expiresAt:{type:'string',format:'date-time',description:'Expiration of the unpaid review link.'},
+    expiresAt:{type:'string',format:'date-time',description:'Expiration of unpaid review access. The sender has 20 hours from live draft creation to start browser checkout.'},
     priceCents:{type:'integer',minimum:0,description:'Integer U.S. cents.'},
     mode:{type:'string',description:'Whether this order is in sandbox/test mode or live.'},
     status:{type:'string',description:'Current order state. Draft status never indicates payment or mailing.'},
@@ -399,7 +399,7 @@ Each address requires name, line1, city, two-letter state and ZIP (string, ZIP+4
 - body (plain text up to 12,000 characters) with optional subject (up to 150 characters)
 - pdfBase64 (raw Base64 bytes of a flattened, unlocked portrait US Letter PDF up to 3 MiB, no links, attachments, interactive fields, subject or body). Never send a URL or data URI. Use the web composer if you cannot safely provide file bytes.
 
-3. On success (REST 201), check mode, service, pages and priceCents. Give the intended person the complete reviewUrl privately and stop before checkout. Unpaid review links expire after 48 hours. A review URL includes a private access fragment. Anyone with it can see the document and addresses. Preserve the fragment. Never publish links, tokens or document data in shared logs.
+3. On success (REST 201), check mode, service, pages and priceCents. Give the intended person the complete reviewUrl privately and stop before checkout. In live mode, tell the sender to start browser checkout within 20 hours of draft creation. Unpaid review links expire after 48 hours. If payment may have started, check the existing order before preparing another draft. A review URL includes a private access fragment. Anyone with it can see the document and addresses. Preserve the fragment. Never publish links, tokens or document data in shared logs.
 4. For follow-up use \`get_mail_status\` with id and token or GET ${base}/api/drafts/{id} with Authorization: Bearer <token> for this draft only. Do not ask the user to paste a private draft token into chat. Draft, paid and printer acceptance do not establish mailing. Report USPS handoff or delivery only when recorded. A delivery attempt is not delivery.
 
 For a mailed Certified letter with a null trackingNumber, tell the sender that tracking is included and the number will appear on their order page. Check that same order later. Share trackingUrl privately with the requester when available. A number alone does not confirm mailing.
