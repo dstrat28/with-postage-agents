@@ -20,7 +20,7 @@ Send a physical letter from a chat, a PDF or an app. With Postage prints and mai
 
 > I need to mail a letter through USPS. Use With Postage to compare First-Class and Certified Mail, including the optional Electronic Return Receipt. Show each total with postage and the link to write or upload my letter. Only check prices.
 
-**One U.S. letter, 1–5 black-and-white pages.** The total covers printing, a separate address sheet, envelope and USPS postage. No account, API key or prepaid balance is required. These USD examples were checked on December 20, 2026. [Confirm current rates](https://withpostage.com/mailing-prices) before quoting.
+**Prices are per U.S. letter.** Each total includes black-and-white printing, a separate address sheet, an envelope and USPS postage. No account, API key or prepaid balance is required. These USD examples were checked on December 20, 2026. [Confirm current rates](https://withpostage.com/mailing-prices) before quoting.
 
 | USPS service | Total | Delivery information | Open a blank editor |
 | --- | ---: | --- | --- |
@@ -82,7 +82,7 @@ To use the [same function](examples/mailing_links.py) in an async Python app, im
 
 ## Check the cost of four extra pages
 
-With Postage charges the same price for one to five pages. Use [the current comparison](https://withpostage.com/compare#page-costs) to see how much other providers charge for four extra pages. The example calculates the median for each USPS service separately using only providers with both a one-page and a five-page price. It excludes With Postage.
+With Postage doesn’t charge extra for additional pages. Use [the current comparison](https://withpostage.com/compare#page-costs) to see how much other providers charge for four extra pages. The example calculates the median for each USPS service separately using only providers with both a one-page and a five-page price. It excludes With Postage.
 
 ```sh
 node examples/page-costs.mjs
@@ -173,7 +173,7 @@ Opening the [Certified PDF link with Electronic Return Receipt](https://withpost
 
 > Use With Postage to prepare a First-Class letter for my review. Ask for the missing details and confirm what you’ll share before uploading anything. Give me the complete private link and stop before payment.
 
-Use exact sender and recipient addresses in the 50 U.S. states or DC. Supply text or a flattened, unlocked portrait US Letter PDF up to 3 MiB. Leave out interactive fields, links and attachments. Check [a fictional example](examples/letter.json) and [its print layout](https://withpostage.com/sample-letter.pdf).
+Use exact sender and recipient addresses in the 50 U.S. states or DC. Letters can be up to 5 pages, excluding the address sheet. Supply text or a flattened, unlocked portrait US Letter PDF up to 3 MiB. Leave out interactive fields, links and attachments. Check [a fictional example](examples/letter.json) and [its print layout](https://withpostage.com/sample-letter.pdf).
 
 | MCP tool | REST request | What happens |
 | --- | --- | --- |

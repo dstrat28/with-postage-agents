@@ -35,7 +35,7 @@ export function mailingOptions({base,price,mode,prelaunch},{readOnly=false}={}){
   return {
     name:'With Postage',mode:environment,currency:'USD',services:options,
     includes:['black-and-white printing','address sheet','envelope','USPS postage'],
-    pricing:'One total per letter for 1 to '+MAX_PAGES+' content pages. Confirm the draft total before paying.',
+    pricing:'Prices are per letter. Confirm the draft total before paying.',
     limits:{addresses:'50 U.S. states and DC only',recipients:1,maxPages:MAX_PAGES,maxBodyCharacters:MAX_BODY,
       maxSubjectCharacters:MAX_SUBJECT,maxPdfBytes:MAX_PDF,pdf:'Flattened, unlocked portrait US Letter (8.5 × 11 inches), no interactive fields, links or attachments.'},
     workflow:{

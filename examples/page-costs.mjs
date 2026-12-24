@@ -46,7 +46,7 @@ export function checkPageCosts(data, service) {
   assert.equal(study.checkedFrom, dates[0]);
   assert.equal(study.checkedThrough, dates.at(-1));
   return { publisher: data.publisher, source, method: study.url, currency: 'USD',
-    comparison: 'Change in US cents from one to five black-and-white pages at other providers. Deposits excluded.',
+    comparison: 'Cost of four extra black-and-white pages in US cents at other providers. Deposits excluded.',
     checkedFrom: study.checkedFrom, checkedThrough: study.checkedThrough,
     providerCount: used.size, byService: results };
 }

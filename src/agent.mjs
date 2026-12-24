@@ -373,7 +373,7 @@ ${prelaunch?'\nStatus: public drafting and checkout have not opened. Do not atte
 
 ## Check prices before asking for addresses
 
-Call MCP \`get_mailing_options\` with {} or GET ${base}/agent-capabilities.json. Neither creates a draft. ${options.mode==='live'?'Prices in USD':'Test prices only'} cover 1–${MAX_PAGES} pages, black-and-white printing, a separate address sheet, envelope and USPS postage. Confirm the total on the draft.
+Call MCP \`get_mailing_options\` with {} or GET ${base}/agent-capabilities.json. Neither creates a draft. ${options.mode==='live'?'Prices in USD':'Test prices only'} are per letter and include black-and-white printing, a separate address sheet, an envelope and USPS postage. Confirm the total on the draft.
 ${prelaunch?'':rates}
 
 Both addresses must be in the 50 U.S. states or DC. One recipient per letter. No bulk campaigns, international mail, packages, color printing, wet-ink originals or unattended sending. For a price question alone, stop after the quote. Choose First-Class for ordinary mail, Certified for a delivery or attempt record, and Certified with electronic Return Receipt for a signature copy when available. No guaranteed arrival date.
@@ -395,7 +395,7 @@ ${config.index&&!prelaunch?'- [What four extra pages cost]('+base+'/compare#page
 
     ${JSON.stringify(exampleDraft)}
 
-Each address requires name, line1, city, two-letter state and ZIP (string, ZIP+4 allowed). Include line2 when needed. Choose exactly one document source:
+Each address requires name, line1, city, two-letter state and ZIP (string, ZIP+4 allowed). Include line2 when needed. Letters can be up to ${MAX_PAGES} pages, excluding the address sheet. Choose exactly one document source:
 - body (plain text up to 12,000 characters) with optional subject (up to 150 characters)
 - pdfBase64 (raw Base64 bytes of a flattened, unlocked portrait US Letter PDF up to 3 MiB, no links, attachments, interactive fields, subject or body). Never send a URL or data URI. Use the web composer if you cannot safely provide file bytes.
 
